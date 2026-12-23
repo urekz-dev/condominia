@@ -34,7 +34,7 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 ## Consecuencias
 - **Cuesta al menos 5 USD al mes:** es el mínimo del [plan de pago de Workers](https://developers.cloudflare.com/workers/platform/pricing/). El gratuito da 10 ms de CPU por petición, y comprobar una contraseña usa decenas. Neon empieza en su [plan gratuito](https://neon.com/docs/introduction/plans): 1 GB y 100 horas de cómputo al mes por proyecto.
 - En el plan gratuito de Neon la base se apaga tras 5 minutos sin uso: la primera petición tarda más. Afecta a los SLO de esta sesión.
-- **Las URL de las vistas previas son públicas,** y los usuarios de `seed.sql` también. Antes de publicar la primera hay que protegerlas con Cloudflare Access o aceptar el riesgo.
+- **Las URL de las vistas previas son públicas,** y la contraseña de `seed.sql` también. Por eso `tools/seed` carga los datos ficticios con otra, privada, en una sola transacción, y se niega si la base ya tiene datos. Cloudflare Access se puede añadir después; no se usa ahora porque los E2E necesitarían un permiso aparte.
 - `BETTER_AUTH_URL` cambia con cada rama: el pipeline tiene que darle su valor a cada vista previa.
 - Las tareas programadas solo corren en producción. El borrado a los 90 días (P-10) se prueba con tests.
 - **pgvector va a la versión de Neon, 0.8.7,** también en local y en la CI: con una más nueva, las pruebas aprobarían algo que falle publicado. Dependabot ya no propone sus versiones mayores ni menores; se sube a mano cuando Neon la tenga.
@@ -43,6 +43,7 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 
 ## Cómo se verifica
 - `database/tests/constraints.test.sql` falla si pgvector no es la versión de Neon.
+- `pnpm run test:seed`, también en la CI, falla si la contraseña pública sigue sirviendo después de cargar los datos.
 - `src/server/deployment.test.ts` falla si las vistas previas usan la base de producción, o si `wrangler.jsonc` lleva un secreto entre sus variables.
 
 Lo demás todavía no falla si se incumple, porque no hay despliegue. Al construirlo en esta sesión:

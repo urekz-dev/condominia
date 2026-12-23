@@ -35,4 +35,6 @@ jobs:
       # Aplica todas las migraciones desde cero.
       - run: pnpm run db:start
       - run: pnpm run test:db
+      # En una base temporal: los datos ficticios se cargan sin su contraseña pública.
+      - run: pnpm run test:seed
       - run: pnpm run test:integration

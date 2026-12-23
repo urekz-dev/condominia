@@ -257,6 +257,7 @@ flowchart TB
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Obligatorio | [0012](adr/0012-rls-con-rol-propio.md) |
+| `tools/seed/` | Los datos ficticios de una base publicada nunca llevan la contraseña pública. `pnpm run test:seed` | [0032](adr/0032-despliegue-cloudflare-y-neon.md) |
 | `.githooks/pre-push` | Ni secretos ni workflows inseguros, y los E2E en verde, antes de subir | [0016](adr/0016-e2e-playwright.md), [0029](adr/0029-seguridad-en-ci.md) |
 | `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Obligatorio | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |

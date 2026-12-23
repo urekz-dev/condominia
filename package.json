@@ -23,6 +23,7 @@
     "db:migrate": "database/db.sh migrate",
     "db:check": "database/db.sh check",
     "test:db": "database/db.sh test",
+    "test:seed": "tools/seed/test-seed.sh",
     "security": "tools/security/scan.sh",
     "check": "pnpm run typecheck && vp check && pnpm run coverage",
     "storybook": "storybook dev -p 6006 --no-open",

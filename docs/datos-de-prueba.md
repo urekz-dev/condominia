@@ -2,7 +2,7 @@
 
 Datos ficticios para desarrollar en local ([`database/seed.sql`](../database/seed.sql)). Se cargan en cada `pnpm run db:reset`, que **borra todo lo demás** de la base local.
 
-Todos los usuarios tienen la contraseña `condominia`.
+Todos los usuarios tienen la contraseña `condominia` en local. En una base publicada tienen otra, privada ([`llaves.md`](llaves.md), paso 10).
 
 | Correo | Quién es | Privadas que ve | Viviendas que ve | Cuentas que ve |
 |---|---|---|---|---|

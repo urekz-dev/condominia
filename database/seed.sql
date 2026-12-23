@@ -1,5 +1,6 @@
 -- Made-up data for local development. `pnpm run db:reset` loads it after the migrations.
--- Never for production: every user has the same password, "condominia".
+-- Every user has the same password, "condominia", and it is public. In a deployed database, only through tools/seed, which
+-- changes it, and never next to real data (ADR-0032).
 -- Checked by src/postgres/seed.integration.test.ts. Who is who: docs/datos-de-prueba.md.
 
 create extension if not exists "uuid-ossp";
