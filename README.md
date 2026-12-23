@@ -13,7 +13,7 @@ Control de accesos para privadas residenciales: el residente autoriza visitas co
 | `docs/adr/` | Decisiones de arquitectura (ADR) |
 | `docs/legal/` | Borrador del aviso de privacidad, pendiente de revisión legal |
 | `docs/security/` | Reporte de seguridad: secretos, hallazgos y su remediación |
-| `docs/llaves.md` | Llaves y variables: para qué sirve cada una, de dónde sale y dónde se guarda |
+| `docs/llaves.md` | Para qué sirve cada llave, y la guía paso a paso para publicar |
 | `docs/stack.md` | Qué tecnologías usamos, para qué y qué no usar |
 | `docs/arquitectura.md` | Módulos, puertos, adaptadores y niveles de test, con diagramas |
 | `specs/` | Specs de historias (contexto, reglas, criterios y contrato) |
