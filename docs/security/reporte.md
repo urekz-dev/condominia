@@ -48,9 +48,9 @@ Nombres y uso, nunca valores. En local viven en `.dev.vars`, que está fuera de 
 | `VOYAGE_API_KEY` | La búsqueda en el reglamento y las evaluaciones | Gastar el saldo de la cuenta | Panel de Voyage |
 | `LANGSMITH_API_KEY` | Las trazas de las evaluaciones (B-28) | Leer y borrar trazas. Solo tienen datos ficticios | Ajustes de LangSmith |
 | `BETTER_AUTH_SECRET` | La firma de las cookies de sesión | Por sí solo, no entrar: la sesión se busca en la base por un token aleatorio. Junto con una copia de la tabla de sesiones, suplantar a quien tenga una abierta | `openssl rand -base64 32`. Cierra todas las sesiones |
-| `DATABASE_URL` | El Worker, con el rol `condominia_server`, sin permiso para saltarse RLS | Llegar a la base con los permisos del servidor, incluidas las conversaciones y las sesiones | Cambiar la contraseña del rol |
+| Conexión de Hyperdrive (antes, `DATABASE_URL`) | El Worker, con el rol `condominia_server`, sin permiso para saltarse RLS | Llegar a la base con los permisos del servidor, incluidas las conversaciones y las sesiones | Cambiar la contraseña del rol |
 
-`DATABASE_URL` y `BETTER_AUTH_SECRET` tienen en local los valores públicos de `.dev.vars.example`. No son secretos hasta que haya un despliegue.
+En local, la conexión está en `wrangler.jsonc` y `BETTER_AUTH_SECRET` tiene el valor público de `.dev.vars.example`. No son secretos hasta que haya un despliegue.
 
 ### 1.2 Qué se comprobó
 

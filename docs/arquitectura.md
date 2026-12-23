@@ -142,7 +142,7 @@ flowchart LR
 
 ## Servidor (`src/server/`)
 
-El Worker de Cloudflare ([ADR-0022](adr/0022-cloudflare-workers.md)). `worker.ts` da la API; los archivos de la web los sirve la plataforma. `services.ts` conecta las piezas con la base y las variables de entorno, **de nuevo en cada petición**: un Worker no puede reutilizar una conexión que abrió otra.
+El Worker de Cloudflare ([ADR-0022](adr/0022-cloudflare-workers.md)). `worker.ts` da la API; los archivos de la web los sirve la plataforma. `services.ts` conecta las piezas con la base y las variables de entorno, **de nuevo en cada petición**: un Worker no puede reutilizar una conexión que abrió otra. La conexión llega siempre de Hyperdrive (`database-url.ts`, [ADR-0032](adr/0032-despliegue-cloudflare-y-neon.md)): en local, su modo local va directo a la base, sin repartir conexiones.
 
 En local corre en workerd, el mismo motor, tanto en `pnpm run dev` como en `pnpm run build && pnpm run start`. Para que la administración pueda consultar el sitio con el asistente, arranca aparte `pnpm run site-inspector`.
 

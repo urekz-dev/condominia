@@ -75,8 +75,8 @@ const only = (path: PagePath) =>
     await next();
   });
 
-/** `servicesOf` is called on each request: whoever serves the API decides what they share. */
-export function createApi(servicesOf: () => Services) {
+/** `servicesOf` is called on each request, with what the platform gives it: whoever serves the API decides what they share. */
+export function createApi(servicesOf: (bindings: unknown) => Services) {
   const api = new Hono<Env>().basePath("/v1");
 
   api.use(async (c, next) => {
@@ -85,7 +85,7 @@ export function createApi(servicesOf: () => Services) {
     // An answer is data, even if someone opens it as a page. The files of the web have theirs in public/_headers.
     c.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
     c.header("X-Content-Type-Options", "nosniff");
-    c.set("services", servicesOf());
+    c.set("services", servicesOf(c.env));
     await next();
   });
   // Another site can make a browser send a form with its cookies, but not JSON: for that it asks first, and nobody answers.

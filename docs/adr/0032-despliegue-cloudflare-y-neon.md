@@ -17,6 +17,7 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 - **La base vive en Neon, en dos proyectos separados:** uno para producción y otro para las vistas previas, solo con datos ficticios.
 - **Las vistas previas comparten una base.** Como las migraciones solo añaden, la de un PR no debería romper a los demás. Si queda sucia, se crea de nuevo con las migraciones y `seed.sql`.
 - **El Worker llega a la base por Hyperdrive, con la caché apagada.** Lo que ve cada quien depende de RLS, y una respuesta guardada podría llegar a otra persona o estar desactualizada.
+- **No hay otra conexión a la que recurrir:** sin Hyperdrive, la API falla. El código es el mismo en local, donde Hyperdrive tiene un modo que va directo a la base.
 - **La conexión usa `condominia_server`, creado por la migración.** Nunca un rol creado en el panel de Neon: esos se saltan RLS. Con el del propietario solo se migra.
 - **Publica GitHub Actions**, en este orden: comprobaciones, migraciones y Worker. Si una falla, no se sigue.
 - **Las llaves viven en GitHub Environments,** `preview` y `production`. La vista previa no puede leer las de producción, y un PR desde un fork no recibe ninguna.
@@ -42,8 +43,8 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 
 ## Cómo se verifica
 - `database/tests/constraints.test.sql` falla si pgvector no es la versión de Neon.
+- `src/server/deployment.test.ts` falla si las vistas previas usan la base de producción, o si `wrangler.jsonc` lleva un secreto entre sus variables.
 
 Lo demás todavía no falla si se incumple, porque no hay despliegue. Al construirlo en esta sesión:
-- Una prueba comprueba que la configuración de las vistas previas no usa la base de producción.
 - El pipeline comprueba, antes de publicar, que el rol de la conexión no puede saltarse RLS.
 - Los E2E se ejecutan contra la vista previa.

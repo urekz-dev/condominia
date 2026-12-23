@@ -13,14 +13,15 @@ import { asUser, poolTransact } from "../postgres/database.ts";
 import { PostgresRules } from "../rules/postgres/postgres-rules.ts";
 import { searchRules } from "../rules/search-rules.ts";
 import { VoyageEmbedder } from "../rules/voyage/voyage-embedder.ts";
+import { databaseUrl } from "./database-url.ts";
 import { env } from "./env.ts";
 
 // A Worker opens at most 6 at once, and the assistant also calls the model.
 const MAX_CONNECTIONS = 3;
 
-export function servicesOfRequest(): Services {
+export function servicesOfRequest(bindings: unknown): Services {
   // It connects when it is first used, and the platform closes it when the request ends.
-  const pool = new Pool({ connectionString: env("DATABASE_URL"), max: MAX_CONNECTIONS });
+  const pool = new Pool({ connectionString: databaseUrl(bindings), max: MAX_CONNECTIONS });
   pool.on("error", (error) => console.error("Conexión inactiva perdida:", error.message));
 
   const baseUrl = env("BETTER_AUTH_URL");
