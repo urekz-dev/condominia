@@ -10,6 +10,13 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/v1/*"]
   },
+  // Only what the app writes (src/api/records.ts): Cloudflare would also keep the address of each request, and a search in it
+  // may be an email (API-06, API-10). Its traces would too, so they stay off.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "invocation_logs": false }
+  },
   // The database, through Hyperdrive (ADR-0032). The ids are not secrets: the connection is kept by Cloudflare. The local
   // one is the same for everyone (database/db.sh). deployment.test.ts: the previews never use the database of production.
   "hyperdrive": [
@@ -21,6 +28,11 @@
   ],
   // One per branch, with `wrangler preview`. Nothing above about data is inherited.
   "previews": {
+    "observability": {
+      "enabled": true,
+      "redact_query_string": true,
+      "logs": { "invocation_logs": false }
+    },
     "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "pending-preview" }]
   },
   // The E2E, with .dev.vars.e2e. It is never deployed.
