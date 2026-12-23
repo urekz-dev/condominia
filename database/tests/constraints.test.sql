@@ -4,7 +4,10 @@ begin;
 create schema tap; -- apart, so that what is ours is all there is in public
 create extension pgtap with schema tap;
 set local search_path = public, tap;
-select plan(29);
+select plan(30);
+
+-- If only this one fails, the container is from another image: docker rm -f condominia-db, db:start and db:reset.
+select is((select extversion from pg_extension where extname = 'vector'), '0.8.7', 'ADR-0032: pgvector is the version of Neon');
 
 insert into public.residentials (id, name) values ('00000000-0000-0000-0000-0000000000a1', 'Residencial');
 insert into public.sections (id, residential_id, name, normalized_name) values

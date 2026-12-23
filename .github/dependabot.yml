@@ -31,3 +31,6 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: "chore:" }
+    # La versión de pgvector la marca Neon: se sube a mano, cuando allí esté disponible (ADR-0032).
+    ignore:
+      - { dependency-name: pgvector/pgvector, update-types: ["version-update:semver-major", "version-update:semver-minor"] }

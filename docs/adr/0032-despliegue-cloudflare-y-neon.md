@@ -36,12 +36,14 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 - **Las URL de las vistas previas son públicas,** y los usuarios de `seed.sql` también. Antes de publicar la primera hay que protegerlas con Cloudflare Access o aceptar el riesgo.
 - `BETTER_AUTH_URL` cambia con cada rama: el pipeline tiene que darle su valor a cada vista previa.
 - Las tareas programadas solo corren en producción. El borrado a los 90 días (P-10) se prueba con tests.
-- Neon ofrece pgvector 0.8.7, y en local usamos 1.0.0. Hay que igualar la local, o las pruebas aprobarían algo que falle publicado.
+- **pgvector va a la versión de Neon, 0.8.7,** también en local y en la CI: con una más nueva, las pruebas aprobarían algo que falle publicado. Dependabot ya no propone sus versiones mayores ni menores; se sube a mano cuando Neon la tenga.
 - `site-inspector` sigue sin sitio (P-04). Sin él, el asistente funciona (B-07).
 - Producción no recibe datos reales mientras sigan abiertos PRV-01 a PRV-04 y AST-05 del [reporte de seguridad](../security/reporte.md).
 
 ## Cómo se verifica
-Todavía nada falla si se incumple: no hay despliegue. Al construirlo en esta sesión:
+- `database/tests/constraints.test.sql` falla si pgvector no es la versión de Neon.
+
+Lo demás todavía no falla si se incumple, porque no hay despliegue. Al construirlo en esta sesión:
 - Una prueba comprueba que la configuración de las vistas previas no usa la base de producción.
 - El pipeline comprueba, antes de publicar, que el rol de la conexión no puede saltarse RLS.
 - Los E2E se ejecutan contra la vista previa.
