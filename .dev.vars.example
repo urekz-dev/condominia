@@ -1,6 +1,5 @@
-# Copia este archivo a .dev.vars. Son los valores de la base local (`pnpm run db:start`), iguales en todos los equipos.
+# Copia este archivo a .dev.vars. La conexión a la base local no va aquí: está en wrangler.jsonc, igual para todos los equipos.
 # Ninguno lleva el prefijo VITE_: el navegador no los recibe.
-DATABASE_URL=postgresql://condominia_server:condominia@127.0.0.1:54330/condominia
 # Firma las cookies de sesión. Este valor es público, solo para local: en un entorno desplegado, `openssl rand -base64 32`.
 BETTER_AUTH_SECRET=local-only-secret-not-for-any-deployment
 BETTER_AUTH_URL=http://localhost:3000

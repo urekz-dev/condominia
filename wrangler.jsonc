@@ -10,6 +10,29 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/v1/*"]
   },
-  // The E2E, with .dev.vars.e2e.
-  "env": { "e2e": {} }
+  // The database, through Hyperdrive (ADR-0032). The ids are not secrets: the connection is kept by Cloudflare. The local
+  // one is the same for everyone (database/db.sh). deployment.test.ts: the previews never use the database of production.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "pending-production",
+      "localConnectionString": "postgresql://condominia_server:condominia@127.0.0.1:54330/condominia"
+    }
+  ],
+  // One per branch, with `wrangler preview`. Nothing above about data is inherited.
+  "previews": {
+    "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "pending-preview" }]
+  },
+  // The E2E, with .dev.vars.e2e. It is never deployed.
+  "env": {
+    "e2e": {
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "local-only",
+          "localConnectionString": "postgresql://condominia_server:condominia@127.0.0.1:54330/condominia"
+        }
+      ]
+    }
+  }
 }

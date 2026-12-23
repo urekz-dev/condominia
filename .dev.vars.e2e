@@ -1,5 +1,4 @@
 # The app during the E2E: always the local database, which they erase. The same for everyone, and none is a secret.
-DATABASE_URL=postgresql://condominia_server:condominia@127.0.0.1:54330/condominia
 BETTER_AUTH_SECRET=local-only-secret-not-for-any-deployment
 BETTER_AUTH_URL=http://localhost:3100
 # Not a real provider: they never call a model. The real one is measured in evals.

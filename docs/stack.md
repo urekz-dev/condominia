@@ -21,10 +21,11 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Servidor | `wrangler` y `@cloudflare/vite-plugin` | Un Worker de Cloudflare con la API y los archivos de la web; hoy, solo en local | Node, procesos o disco en `src/server/`; compartir una conexión entre peticiones; la línea 2 del plugin, con `cf` | [0022](adr/0022-cloudflare-workers.md) |
 | Frontera con el navegador | Una regla de Oxlint y un plugin de Vite | Que falle si la web importa del servidor algo que no sean tipos | — | [0031](adr/0031-web-con-vue.md) |
 | Base de datos | PostgreSQL 18, en Docker | Datos. Se maneja con `db:start` y `db:reset` | Supabase; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md) |
+| Conexión | Hyperdrive, con la caché apagada; en local, su modo local | Repartir conexiones entre peticiones | Una conexión alternativa si falta; su caché, porque lo que ve cada quien depende de RLS | [0032](adr/0032-despliegue-cloudflare-y-neon.md) |
 | Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
 | Migraciones | `drizzle-kit` | Generar las de tablas; roles, RLS y funciones, a mano. Solo añaden | Editar una ya fusionada | [0024](adr/0024-postgresql-18.md) |
 | Aislamiento | RLS, con dos roles propios | Que `condominia_app` no vea datos ajenos, y que `condominia_server`, la conexión, no vea ninguno | Conectarse con el dueño de las tablas | [0012](adr/0012-rls-con-rol-propio.md), [0026](adr/0026-sesion-con-better-auth.md) |
-| Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
+| Vectores | pgvector, extensión de PostgreSQL, en la versión que tenga Neon | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | [0032](adr/0032-despliegue-cloudflare-y-neon.md) |
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
 | Modelo del asistente | `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama` | Claude, Grok, Gemini o un modelo local, elegido con `ASSISTANT_MODEL`; el de respaldo, con `ASSISTANT_FALLBACK_MODEL` | `initChatModel`, que en un Worker no encuentra los proveedores; los reintentos de un proveedor; importar uno fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md), [0027](adr/0027-asistente-en-workers.md) |
 | Asistente | `langchain`, `@langchain/langgraph`, `@langchain/core` y `@langchain/mcp-adapters` | El bucle, las herramientas (también las de un servidor MCP) y el modelo, en `src/assistant/` | El SDK de un proveedor; LangChain fuera de `src/assistant/` | [0018](adr/0018-bucle-con-langgraph.md) |
@@ -58,7 +59,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Guardarraíles | G2 y G3, en GitHub Actions | Suite en verde, y un ADR por cada dependencia | Saltarse un hook con `--no-verify` | [0007](adr/0007-guardarrailes-en-ci.md) |
+| Guardarraíles | Checks obligatorios en GitHub Actions, y CodeQL | Que no se fusione un PR que baje la calidad o la seguridad | Saltarse un hook con `--no-verify` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Seguridad | gitleaks, actionlint y zizmor, en Docker | Secretos en el historial y workflows inseguros, con `pnpm run security` | Actions o imágenes sin fijar por su huella | [0029](adr/0029-seguridad-en-ci.md) |
 | Versiones nuevas | Dependabot | Un PR a la semana, con 7 días de espera | Fusionarlos sin mirar la CI | [0029](adr/0029-seguridad-en-ci.md) |
 
