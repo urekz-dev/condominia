@@ -41,6 +41,6 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0029](0029-seguridad-en-ci.md) | La CI busca secretos y workflows inseguros, y Dependabot propone las versiones nuevas | Aceptado |
 | [0030](0030-scss-modules-y-reka-ui.md) | El design system son componentes propios de Vue, con SCSS Modules y Reka UI | Aceptado |
 | [0031](0031-web-con-vue.md) | La web es una aplicación de Vue que corre en el navegador y solo habla con la API | Aceptado, enmendado por 0022 |
-| [0032](0032-despliegue-cloudflare-y-neon.md) | Se publica en Cloudflare, con Neon y una vista previa por rama | Propuesto |
+| [0032](0032-despliegue-cloudflare-y-neon.md) | Se publica en Cloudflare, con Neon y una vista previa por rama | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.
