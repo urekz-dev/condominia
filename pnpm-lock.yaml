@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@anthropic-ai/sdk':
-        specifier: 1.21.0
-        version: 1.21.0(zod@4.6.7)
+        specifier: 1.22.0
+        version: 1.22.0(zod@4.6.7)
       '@hono/zod-validator':
         specifier: 0.9.1
         version: 0.9.1(hono@5.0.3)(zod@4.6.7)
@@ -321,8 +321,8 @@ importers:
 
 packages:
 
-  '@anthropic-ai/sdk@1.21.0':
-    resolution: {integrity: sha512-9hYt+VatxGY+JGHesj7HWZ8UIi42o0uXMrJdVISjrmye/XnquLUIm2wowj33yeMN6X8DDxeAFCeRNz0J+MStbw==}
+  '@anthropic-ai/sdk@1.22.0':
+    resolution: {integrity: sha512-tZtRGKEw0dNh9OSwvsAwwZ18QYmSLfHQEDc4sTWfqpe0LfU5Qk2MUj7FvO9zFA5n+XigfpZOLvy0+44Mobxj5g==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -5086,7 +5086,7 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@1.21.0(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.22.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       json-schema-to-ts: 3.1.1
@@ -6060,7 +6060,7 @@ snapshots:
 
   '@langchain/anthropic@1.6.9(@langchain/core@1.5.5(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@8.1.1)(zod@4.6.7))(@opentelemetry/api@1.10.0)(openai@7.71.0(undici@8.13.1)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))':
     dependencies:
-      '@anthropic-ai/sdk': 1.21.0(zod@4.6.7)
+      '@anthropic-ai/sdk': 1.22.0(zod@4.6.7)
       '@langchain/core': 1.5.5(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@8.1.1)(zod@4.6.7))(@opentelemetry/api@1.10.0)(openai@7.71.0(undici@8.13.1)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       zod: 4.6.7
 
