@@ -138,6 +138,8 @@ flowchart LR
 
 `createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; los conecta `src/server/services.ts`.
 
+`records.ts` escribe una línea por petición y otra por respuesta del asistente, sin datos de nadie, para medir los [SLO](slo.md).
+
 `src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)). Quién es lo dice `src/access/postgres/sessions.ts`, con better-auth ([ADR-0026](adr/0026-sesion-con-better-auth.md)).
 
 ## Servidor (`src/server/`)

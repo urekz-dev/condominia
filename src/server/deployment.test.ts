@@ -11,6 +11,7 @@ interface Hyperdrive {
 interface Settings {
   hyperdrive?: Hyperdrive[];
   vars?: Record<string, string>;
+  observability?: { enabled?: boolean; redact_query_string?: boolean; logs?: { invocation_logs?: boolean }; traces?: { enabled?: boolean } };
 }
 interface WranglerConfig extends Settings {
   previews?: Settings;
@@ -35,6 +36,14 @@ describe("wrangler.jsonc", () => {
       ({ localConnectionString }) => new URL(localConnectionString ?? "none:").hostname,
     );
     expect(local).toEqual(["127.0.0.1", "127.0.0.1"]);
+  });
+
+  // By default Cloudflare keeps the whole address of each request, and a search may be an email (API-06, API-10).
+  it("keeps what the app logs, and not the addresses", () => {
+    for (const { observability } of [config, config.previews ?? {}]) {
+      expect(observability).toMatchObject({ enabled: true, redact_query_string: true, logs: { invocation_logs: false } });
+      expect(observability?.traces?.enabled ?? false).toBe(false);
+    }
   });
 
   it("has no secret among its variables: anyone can read it", () => {

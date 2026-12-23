@@ -15,6 +15,7 @@ import { asUser } from "../postgres/database.ts";
 import type { Transact } from "../postgres/database.ts";
 import { localPool, seededDatabase, serverPool } from "../postgres/test-support.ts";
 import { createApi } from "./api.ts";
+import type { ApiRecord } from "./records.ts";
 import type { Services } from "./services.ts";
 
 const ORIGIN = "http://localhost:3000";
@@ -67,7 +68,11 @@ async function seededApi(replies: AIMessageChunk[][] = [], changes: Partial<Serv
     }),
     ...changes,
   };
-  const api = createApi(() => services);
+  const records: ApiRecord[] = [];
+  const api = createApi(
+    () => services,
+    (record) => void records.push(record),
+  );
 
   const send = async (method: string, path: string, { as, body, headers }: Sent = {}) =>
     api.request(`/v1${path}`, {
@@ -86,7 +91,7 @@ async function seededApi(replies: AIMessageChunk[][] = [], changes: Partial<Serv
     const response = await send(method, path, sent);
     return { status: response.status, body: (await response.json()) as any };
   };
-  return { client, send, call, model, closed: () => closed };
+  return { client, send, call, model, records, closed: () => closed };
 }
 
 const cookies = new Map<string, string>();
@@ -380,4 +385,99 @@ test("Escenario 12: asistente", async () => {
   assert.match(new TextDecoder().decode((await reader.read()).value), /"Uno "/);
   await reader.cancel();
   assert.equal(closed(), before + 1);
+});
+
+test("Escenario 13: registro de cada petición", async () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => errors.mockRestore());
+  const { send, records } = await seededApi();
+  await send("GET", `/accounts?q=${ANA}`, { as: ADMIN });
+  await send("GET", "/units");
+  await send("GET", `/${ANA}`, { as: ADMIN });
+  const down = await seededApi([], { transactAs: () => async () => Promise.reject(new Error("connection lost")) });
+  await down.send("GET", `/accounts?q=${ANA}`, { as: ADMIN });
+
+  const all = [...records, ...down.records];
+  assert.deepEqual(
+    all.map((record) => ({ ...record, ms: typeof record.ms })),
+    [
+      { type: "request", method: "GET", route: "/v1/accounts", status: 200, ms: "number" },
+      { type: "request", method: "GET", route: "/v1/units", status: 401, ms: "number" },
+      { type: "request", method: "GET", route: "unknown", status: 404, ms: "number" },
+      { type: "request", method: "GET", route: "/v1/accounts", status: 503, ms: "number" },
+    ],
+  );
+  assert.ok(!JSON.stringify(all).includes("@"), JSON.stringify(all));
+});
+
+// What comes after them in the API is for every route, and matches these too.
+test("opening and closing a session are recorded with their route", async () => {
+  const { send, records } = await seededApi();
+  await send("POST", "/session", { body: { email: "", password: "" } });
+  await send("DELETE", "/session");
+  assert.deepEqual(
+    records.map((record) => record.type === "request" && [record.method, record.route, record.status]),
+    [
+      ["POST", "/v1/session", 422],
+      ["DELETE", "/v1/session", 204],
+    ],
+  );
+});
+
+test("a request whose services cannot be created is also recorded", async () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => errors.mockRestore());
+  const records: ApiRecord[] = [];
+  const api = createApi(
+    () => {
+      throw new Error("Falta el binding HYPERDRIVE");
+    },
+    (record) => void records.push(record),
+  );
+  assert.equal((await api.request("/v1/me")).status, 503);
+  assert.deepEqual(
+    records.map((record) => record.type === "request" && [record.route, record.status]),
+    [["/v1/me", 503]],
+  );
+});
+
+test("by default, each record is one JSON in the log", async () => {
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  onTestFinished(() => log.mockRestore());
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => errors.mockRestore());
+  await createApi(() => {
+    throw new Error("nothing to serve with");
+  }).request("/v1/me");
+  assert.equal(log.mock.calls.length, 1);
+  assert.deepEqual({ ...JSON.parse(log.mock.calls[0]![0] as string), ms: 0 }, { type: "request", method: "GET", route: "/v1/me", status: 503, ms: 0 });
+});
+
+test("Escenario 14: registro de cada respuesta del asistente", async () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => errors.mockRestore());
+  const { call, send, records } = await seededApi([says("Hasta ", "las 22:00."), says("Uno ", "dos ", "tres")]);
+  const { threadId } = (await call("POST", "/assistant/threads", { as: ANA })).body;
+  onTestFinished(() => conversationMemory(server).deleteThread(threadId));
+  const ask = (as: string, question: string) => send("POST", "/assistant/answers", { as, body: { question, threadId } });
+
+  await (await ask(ANA, "¿Música?")).text();
+  await (await ask(ADMIN, "¿Y ahora?")).text();
+  const reader = (await ask(ANA, "Cuenta")).body!.getReader();
+  await reader.read();
+  await reader.cancel();
+  // The model has nothing left to say, which is a failure.
+  await (await ask(ANA, "¿Otra?")).text();
+
+  const answers = records.filter((record) => record.type === "answer");
+  assert.deepEqual(
+    answers.map(({ outcome, code, firstMs }) => [outcome, code, firstMs !== null]),
+    [
+      ["answered", undefined, true],
+      ["rejected", "THREAD_NOT_FOUND", false],
+      ["abandoned", undefined, true],
+      ["failed", "ASSISTANT_UNAVAILABLE", false],
+    ],
+  );
+  assert.ok(!/Música|22:00|Cuenta|Uno|Otra|@/.test(JSON.stringify(records)), JSON.stringify(records));
 });

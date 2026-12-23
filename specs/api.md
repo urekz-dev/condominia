@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.1 |
-| Fecha | 2026-12-21 |
+| Versión | 0.2 |
+| Fecha | 2026-12-23 |
 | Historia | Transversal: expone lo que ya deciden [acceso](acceso.md), [consultas](consultas.md), [HU-01](hu-01-alta-privada-viviendas.md) y el [asistente](asistente-reglamento.md) |
 | Implementa | RNF-05 en la frontera con el navegador |
-| Estado | Propuesta: la aprueba el estudiante al fusionar el PR de la pieza 4 de la migración |
+| Estado | v0.2, con API-10 y API-11: la aprueba el estudiante al fusionar su PR. v0.1: la aprueba el estudiante al fusionar el PR de la pieza 4 de la migración |
 | Código | `src/api/` · verificación: `pnpm run test:integration` |
 
 ## 1. Contexto
@@ -28,6 +28,8 @@ La web nueva corre en el navegador y no puede leer la base: necesita una API ([A
 | API-07 | Ninguna respuesta se guarda en una caché. | RNF-05 |
 | API-08 | Otro sitio no puede hacer que el navegador de una persona escriba en su nombre. | Spec |
 | API-09 | Una petición de más de 1 MB se rechaza. | Spec |
+| API-10 | Cada petición deja un registro con su ruta, su método, su estado y su duración, y nada más: ni la dirección completa, ni quién pregunta, ni lo que envía. Una ruta que no existe se registra sin su nombre, porque puede llevar cualquier cosa. | [SLO](../docs/slo.md) · RNF-05 |
+| API-11 | Cada respuesta del asistente deja un registro con cómo terminó, su código de error si lo hay, cuánto tardó en empezar y cuánto duró. Termina como contestada, sin respuesta en el reglamento, en espera de aprobación, rechazada, fallida o abandonada. Solo «fallida» es un fallo técnico. Nunca lleva la pregunta ni la respuesta. | [SLO](../docs/slo.md) · RNF-07 · asistente B-14 |
 
 ## 3. Rutas
 
@@ -98,6 +100,16 @@ Escenario 11: otro sitio (API-08)
 
 Escenario 12: asistente (API-01, API-03)
   Entonces una persona solo continúa sus conversaciones, y recibe los eventos según ocurren
+
+Escenario 13: registro de cada petición (API-10)
+  Cuando la administración busca un correo en cuentas, alguien pide datos sin sesión, otra persona pide una ruta que no existe y la base no responde
+  Entonces cada una deja un registro con su ruta, su método, su estado y su duración
+  Y ninguno tiene el correo, la ruta inventada ni quién preguntó
+
+Escenario 14: registro de cada respuesta del asistente (API-11)
+  Cuando el asistente contesta, no puede seguir una conversación ajena, falla el modelo y la persona se va a la mitad
+  Entonces quedan registradas como contestada, rechazada, fallida y abandonada
+  Y ningún registro tiene la pregunta ni la respuesta
 ```
 
 ## 5. Errores
@@ -111,7 +123,7 @@ interface ApiError { error: { code: string; message: string; problems?: { reason
 ## 6. Seguridad y privacidad
 
 - **Autorización:** API-01 y API-02. **Aislamiento:** API-03; lo hace RLS, no la API.
-- **Datos personales:** API-04, API-06 y API-07. El correo buscado queda en la dirección (consultas P-04).
+- **Datos personales:** API-04, API-06, API-07, API-10 y API-11. El correo buscado queda en la dirección (consultas P-04).
 - **Otro sitio:** API-08. La cookie es `SameSite=Lax`, un formulario ajeno se rechaza por su origen, y ningún otro origen tiene permiso para enviar JSON.
 - **Abuso:** el límite de inicio de sesión es el de acceso §6. No hay otro (P-01).
 
@@ -126,4 +138,5 @@ interface ApiError { error: { code: string; message: string; problems?: { reason
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.2 | 2026-12-23 | Registro de peticiones y respuestas para medir los SLO: API-10, API-11 y escenarios 13 y 14 |
 | 0.1 | 2026-12-21 | Primera versión |

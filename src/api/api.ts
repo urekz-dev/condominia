@@ -7,6 +7,7 @@ import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
+import { matchedRoutes } from "hono/route";
 import { z } from "zod";
 import { accessOf } from "../access/access.ts";
 import { logIn } from "../access/log-in.ts";
@@ -29,6 +30,8 @@ import type { PagePath } from "../dashboards/pages.ts";
 import { countAll, pageOfAccounts, pageOfActivity, pageOfSubdivisions, pageOfUnits } from "../dashboards/postgres/dashboard-queries.ts";
 import type { Transact } from "../postgres/database.ts";
 import * as answers from "./answers.ts";
+import { recordAnswer, writeToLog } from "./records.ts";
+import type { WriteRecord } from "./records.ts";
 import type { Services } from "./services.ts";
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -76,8 +79,17 @@ const only = (path: PagePath) =>
   });
 
 /** `servicesOf` is called on each request, with what the platform gives it: whoever serves the API decides what they share. */
-export function createApi(servicesOf: (bindings: unknown) => Services) {
+export function createApi(servicesOf: (bindings: unknown) => Services, record: WriteRecord = writeToLog) {
   const api = new Hono<Env>().basePath("/v1");
+
+  // Before everything else, so that it also sees what the rest rejects (API-10).
+  api.use(async (c, next) => {
+    const start = Date.now();
+    await next();
+    // The pattern, never the address. What does not exist only goes through what is for every route.
+    const route = matchedRoutes(c).findLast(({ path }) => !path.endsWith("*"))?.path ?? "unknown";
+    record({ type: "request", method: c.req.method, route, status: c.res.status, ms: Date.now() - start });
+  });
 
   api.use(async (c, next) => {
     // Everything here is about whoever asks: nobody else may be given a copy.
@@ -178,10 +190,11 @@ export function createApi(servicesOf: (bindings: unknown) => Services) {
       // A question, or the decisions of a paused one: deciding checks again who asks and their role (asistente B-20).
       .post("/assistant/answers", async (c) => {
         const sent = readRequest(await c.req.json().catch(() => null));
-        const deps = c.var.services.assistantFor(c.var.actor, c.req.raw.signal);
+        const { signal } = c.req.raw;
+        const deps = c.var.services.assistantFor(c.var.actor, signal);
         const events = "decisions" in sent ? decideApprovals(sent, deps) : askAssistant(sent, deps);
         c.header("Content-Type", "application/x-ndjson; charset=utf-8");
-        return c.body(streamOf(events));
+        return c.body(streamOf(recordAnswer(events, { signal, write: record })));
       })
   );
 }
