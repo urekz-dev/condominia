@@ -38,7 +38,7 @@ La aplicación solo corre en local. Ya funciona en un Worker de Cloudflare y sus
 - Las tareas programadas solo corren en producción. El borrado a los 90 días (P-10) se prueba con tests.
 - **pgvector va a la versión de Neon, 0.8.7,** también en local y en la CI: con una más nueva, las pruebas aprobarían algo que falle publicado. Dependabot ya no propone sus versiones mayores ni menores; se sube a mano cuando Neon la tenga.
 - `site-inspector` sigue sin sitio (P-04). Sin él, el asistente funciona (B-07).
-- Producción no recibe datos reales mientras sigan abiertos PRV-01 a PRV-04 y AST-05 del [reporte de seguridad](../security/reporte.md).
+- **Producción empieza solo con datos ficticios.** Todavía no se pueden crear cuentas ni cargar reglamentos desde la aplicación, y no recibe datos reales mientras sigan abiertos PRV-01 a PRV-04 y AST-05 del [reporte de seguridad](../security/reporte.md).
 
 ## Cómo se verifica
 - `database/tests/constraints.test.sql` falla si pgvector no es la versión de Neon.
