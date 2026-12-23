@@ -256,14 +256,14 @@ flowchart TB
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests; las llaves de `.dev.vars` no llegan al agente ([reporte §5.1](security/reporte.md#51-claude-code-y-las-llaves)) | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
-| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
+| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Obligatorio | [0012](adr/0012-rls-con-rol-propio.md) |
 | `.githooks/pre-push` | Ni secretos ni workflows inseguros, y los E2E en verde, antes de subir | [0016](adr/0016-e2e-playwright.md), [0029](adr/0029-seguridad-en-ci.md) |
-| `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
+| `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Obligatorio | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Paso «migraciones aditivas» en `guardrails-adr.yml` | Un PR no edita una migración fusionada ni trae una que pierda datos, salvo «Migración no aditiva: motivo» | [0024](adr/0024-postgresql-18.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
-| `.github/workflows/security.yml` | Secretos en el historial y workflows inseguros en cada PR a `main`, con `tools/security/scan.sh` | [0029](adr/0029-seguridad-en-ci.md) |
+| `.github/workflows/security.yml` | Secretos en el historial y workflows inseguros en cada PR a `main`, con `tools/security/scan.sh`. Obligatorio | [0029](adr/0029-seguridad-en-ci.md) |
 | `tools/security/zap.sh` | Lo que responde la web en marcha, visto desde fuera. Se ejecuta a mano; en la CI, desde la S14 | [0029](adr/0029-seguridad-en-ci.md) |
-| Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |
+| Ruleset «main · guardarraíles» (GitHub) | Obligatorios, y atados a GitHub Actions: G2, G3, base de datos, seguridad, compilación y E2E. CodeQL bloquea las alertas nuevas de severidad alta o crítica. PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
 | `.claude/hooks/validar-reporte.sh` | Un reporte de `docs/calidad/tech-lead/` no se entrega ni se deja inválido: `PostToolUse` lo corrige, `Stop` no deja terminar. Primera auditoría: [`calidad/tech-lead/arlequin-dev.json`](calidad/tech-lead/arlequin-dev.json) | [0006](adr/0006-skill-con-validador.md) |
